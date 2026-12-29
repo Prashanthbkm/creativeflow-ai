@@ -1,30 +1,20 @@
-# CreativeFlow AI — Product Engineering write-up
+# CreativeFlow AI — Product engineering write-up
+**Candidate:** Prashanth B K M · **Scope:** private image-first creative SaaS prototype
 
-**Candidate:** Prashanth B K M | **Scope:** Image-first, private creative workspace
+### Version 1
+Conversational fal Agent with streamed results, clarification, a one-step generation approval and resume; direct image creation/editing using the six authorized image models; camera/upload/paste/drop/fal reference support; guided, reusable creative skills, brand kit, realistic photography direction, before/after for direct edits; Supabase per-user history, private media archive, Google OAuth and evaluator access; atomic test-credit wallet, shared attempt budget and optional Stripe sandbox checkout.
 
-### Version 1 — implementation
+### Version 2
+1. Server-owned durable generation jobs and archive reconciliation — preserve work even if the browser disconnects.
+2. Per-model monetary reservations, cancellation/refund reconciliation — align app credits with real costs.
+3. Public enrollment, real billing and team collaboration with a separate production key — avoid using limited employer access as a public service.
+4. Secure arbitrary URL references and richer creative workflows — simplify repeat creative work.
+5. Video/audio/3D — only after appropriate model access and budget.
 
-Creative Agent with streamed snapshots, questions, one-step generation plan approval, conversation context and recovery; direct image generation and reference-based editing (six authorized model endpoints), file upload, camera capture, clipboard paste and drag-and-drop; browser-local conversation history, gallery, saved prompt recipes, preview and download/open actions; branded sign-in and logout with signed sessions, request validation and a visible server-instance request allowance.
+### User problem and decisions
+Creators need a usable visual, not a dashboard of AI models. The core flow remains prompt → agent plan → approval → result. A fast direct studio supports users who know what they want. Rather than copying generic chat products, the guided briefs turn specific jobs such as product photography, commercial catalog refinement and campaign direction into editable prompts; reusable brand guidelines help users maintain visual consistency. A private gallery makes iteration easier.
 
-### Version 2 — in priority order
+I chose Next.js and TypeScript to keep server APIs and UI in one codebase. The fal key stays on the server, and the SDK handles conversation and generation planning. Supabase stores account-scoped work and archives media rather than depending solely on expiring links. Postgres performs atomic debit and a shared request cap so test buyers cannot inflate provider usage. Stripe test checkout uses server-set prices, verified webhooks and a unique checkout-session ledger key; it never accepts live payments. Provider restrictions remain necessary and the cap measures attempts, not dollars. The company confirmed image-only V1 is acceptable.
 
-1. Durable user history and media — recover work across devices and expired links.
-2. Shared, persistent quotas and per-user isolation — make expensive workflows reliable and affordable.
-3. Richer plan approval and recovery — give users control over multi-step tasks.
-4. Secure general-purpose URL attachments — accept more reference sources.
-5. Video, audio and 3D — expand only with authorized models and budget.
-6. Multi-user collaboration — extend the private evaluation workspace to teams.
-
-### Product problem and prioritization
-
-A creator wants a usable visual, not a model dashboard. I focused the interface on one clear prompt composer, results in the same thread, and a path from generation to iteration. The separate Image Studio offers direct control over model and ratio while Creative Agent uses the fal Agent SDK for conversational planning and clarifications. A reference can be uploaded, attached from a fal media URL, or reused from an earlier output. The gallery helps users rediscover work without searching every conversation.
-
-### Engineering decisions and trade-offs
-
-I used Next.js and TypeScript to keep the UI and server APIs in one project. The server holds the fal key; the browser receives formatted response snapshots, not credentials. Streaming replaces previous snapshots to avoid duplicated text. The Agent can ask questions, return artifacts and resume a known response ID. Approval validates the server's current operation or plan, not client-provided claims; provider-side restrictions are still necessary. I chose local history and a single private evaluator login over a database and multi-user authentication to keep the scope small. Direct generation requests one image at a time. A local request-attempt counter helps reduce accidental repeat calls, but is not a distributed credit cap.
-
-### Verification and learning
-
-Local tests produced real FLUX Schnell images, including an Agent-generated coffee advertisement after cost approval, and demonstrated contextual follow-up and reference editing. The code has passed the production build, TypeScript, lint, eleven unit tests and production authentication smoke tests. Camera and attachment flows were reported working locally. Not every model has been live-tested; deployed acceptance remains necessary. The SDK is alpha: inspecting the exact response types, recovering interrupted streams and distinguishing operation-based approvals from plan approvals were important. I deliberately avoided substituting simulated output for a real provider result.
-
-An image-only V1 follows GoStudio.ai's updated key restrictions. Video is not authorized. No personal purchase, deployment or repository publication is assumed.
+### Learning and verification
+The first version produced real fal images, including an agent-approved coffee advertisement and reference editing. The cloud upgrade includes automated tests for the actual PostgreSQL schema, account permission boundaries, credit depletion, duplicate checkout, stream handling and model policy. Supabase/Google/Stripe require account setup and live acceptance before claiming end-to-end success. Local mode remains an intentional evaluator-only fallback. In production I would add resilient job persistence, actual cost reconciliation and public onboarding with separate authorized billing. I learned to treat provider preferences, client balances and successful redirect pages as untrusted rather than authorization.

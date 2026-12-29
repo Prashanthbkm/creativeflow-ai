@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Aperture, ArrowRight, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
 
 export default function LoginPage() {
@@ -10,6 +10,13 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(()=>{
+    const code=new URLSearchParams(window.location.search).get("error");
+    if(code){
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setError(code==="not_invited"?"This Google account is not invited to the private evaluation.":code==="google_unavailable"?"Google sign-in is not configured yet. Use evaluator access.":"Google sign-in could not be completed. Try again.");
+    }
+  },[]);
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -39,7 +46,9 @@ export default function LoginPage() {
       <section className="cf-login-panel reveal">
         <div className="cf-login-emblem"><LockKeyhole size={26} strokeWidth={1.5}/></div>
         <h1>Welcome to your<br/><em>creative workspace.</em></h1>
-        <p className="cf-login-intro">Sign in using your evaluator credentials.</p>
+        <p className="cf-login-intro">Sign in with an invited Google account or evaluator credentials.</p>
+        <a className="cf-google-button" href="/api/auth/google"><span className="cf-google-mark">G</span> Continue with Google</a>
+        <div className="cf-login-divider"><span/>Evaluator access<span/></div>
         <form className="cf-login-form" onSubmit={signIn}>
           <label htmlFor="username">Username</label>
           <input id="username" name="username" autoComplete="username" autoCapitalize="none" required maxLength={200}
@@ -57,7 +66,7 @@ export default function LoginPage() {
             {busy?<><Loader2 className="spin" size={19}/> Signing in…</>:<>Sign in <ArrowRight size={19}/></>}
           </button>
         </form>
-        <p className="cf-login-note">Private evaluator access. No fal account required.</p>
+        <p className="cf-login-note">Private evaluation workspace. No fal account required.</p>
       </section>
     </main>
   );

@@ -1,5 +1,6 @@
 import "server-only";
 import { createFalClient } from "@fal-ai/client";
+import { photographicPrompt } from "./creative-brief";
 import { ASPECT_RATIOS } from "./models";
 import { validateImageSettings } from "./policy";
 
@@ -10,7 +11,7 @@ export async function generateImage(settings: ImageSettings, reference?: string)
   const {model, aspectRatio, style} = settings;
   const ratio = ASPECT_RATIOS.find(item => item.id === aspectRatio)!;
   const image_size = {width: ratio.width, height: ratio.height};
-  const prompt = settings.prompt.trim() + (style ? ". Visual style: " + style + "." : "");
+  const prompt = photographicPrompt(settings.prompt.trim() + (style ? ". Visual style: " + style + "." : ""),style);
   const fal = createFalClient({credentials: process.env.FAL_KEY});
   const startedAt = Date.now();
   const common = {prompt, num_images: 1};

@@ -1,13 +1,15 @@
 import "server-only";
+import type { Identity } from "./cloud";
+import { loadMedia } from "./media-archive";
 import { createFalClient } from "@fal-ai/client";
-import { isFalImageUrl, MAX_REFERENCE_BYTES } from "./policy";
+import { isReferenceUrl, MAX_REFERENCE_BYTES } from "./policy";
 
 export async function parseReference(form: FormData) {
   const url = form.get("referenceUrl");
   const file = form.get("file");
   if (url && file) throw new Error("Choose one reference image.");
   if (url) {
-    if (!isFalImageUrl(url)) throw new Error("Use a fal-hosted image URL, or upload an image.");
+    if (!isReferenceUrl(url)) throw new Error("Use a fal-hosted image URL, or upload an image.");
     return {url};
   }
   if (!file) return {};
@@ -22,7 +24,13 @@ export async function parseReference(form: FormData) {
   return {file};
 }
 
-export async function referenceUrl(ref: {url?: string; file?: File}) {
+export async function referenceUrl(ref: {url?: string; file?: File},user?:Identity) {
+  if(ref.url?.startsWith("/api/media/")){
+    if(!user)throw new Error("Media is unavailable.");
+    const media=await loadMedia(user,ref.url.slice("/api/media/".length));
+    if(!media)throw new Error("Media is unavailable.");
+    ref={file:new File([media.blob],"reference."+media.mime.split("/")[1],{type:media.mime})};
+  }
   if (ref.url) return ref.url;
   if (!ref.file) return undefined;
   const fal = createFalClient({credentials: process.env.FAL_KEY});

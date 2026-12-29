@@ -1,5 +1,4 @@
 import "server-only";
-import { isAuthorized, sameOrigin } from "./auth";
 import { NextResponse } from "next/server";
 
 export function studioConfig() {
@@ -11,10 +10,6 @@ export function studioConfig() {
 }
 export function fail(error: string, status = 400) {
   return NextResponse.json({success: false, error}, {status, headers: {"Cache-Control": "no-store"}});
-}
-export function guard(request: Request) {
-  if (!isAuthorized(request)) return fail("Authentication required.", 401);
-  if (!sameOrigin(request)) return fail("Cross-site requests are not allowed.", 403);
 }
 export function providerError(error: unknown) {
   const status = error && typeof error === "object" && "status" in error ? Number(error.status) : 500;

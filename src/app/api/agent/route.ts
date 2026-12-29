@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { answerCreativeAgent, retrieveCreativeAgent, cancelCreativeAgent } from "@/lib/agent-service";
-import { guard, studioConfig, fail, providerError } from "@/lib/server-config";
-import { reserveGeneration, releaseGeneration } from "@/lib/rate-limit";
+import { studioConfig, fail, providerError } from "@/lib/server-config";
+import { authorize } from "@/lib/cloud";
+import { ownsProvider, reserve, release } from "@/lib/credits";
+import { archiveSnapshot } from "@/lib/media-archive";
 import type { AgentAnswer } from "@fal-ai/client";
 
 export const maxDuration = 120;
@@ -17,25 +19,26 @@ function validAnswer(value: unknown): value is AgentAnswer {
     (item.text === undefined || typeof item.text === "string" && item.text.length <= 2000));
 }
 export async function POST(request: Request) {
-  const rejected = guard(request);
-  if (rejected) return rejected;
+  const user = await authorize(request);
+  if (user instanceof NextResponse) return user;
   if (!studioConfig().agentEnabled) return fail("Live Agent access is not configured.", 503);
   let body;
   try { body = await request.json(); } catch { return fail("Invalid JSON."); }
   if (!body || typeof body.responseId !== "string" || !body.responseId || body.responseId.length > 200) return fail("Response ID required.");
   let reserved = false;
   try {
-    if (body.action === "retrieve") return NextResponse.json(await retrieveCreativeAgent(body.responseId));
-    if (body.action === "cancel") return NextResponse.json(await cancelCreativeAgent(body.responseId));
+    if (!await ownsProvider(user,"response",body.responseId)) return fail("Task not found.",404);
+    if (body.action === "retrieve") return NextResponse.json(await archiveSnapshot(user,await retrieveCreativeAgent(body.responseId)));
+    if (body.action === "cancel") return NextResponse.json(await archiveSnapshot(user,await cancelCreativeAgent(body.responseId)));
     if (body.action !== "answer" || typeof body.inputRequestId !== "string" || !validAnswer(body.answer)) return fail("Invalid answer request.");
     // Rejecting a plan does not consume a generation attempt; other submissions may resume paid work.
     if (!(body.answer.kind === "approval" && body.answer.decision === "reject")) {
-      const reservation = reserveGeneration();
+      const reservation = await reserve(user, body.answer.kind==="approval"?"approve":"clarify");
       if (!reservation.allowed) return fail(reservation.error!, 429);
       reserved = true;
     }
     try {
-      return NextResponse.json(await answerCreativeAgent(body.responseId, body.inputRequestId, body.answer));
+      return NextResponse.json(await archiveSnapshot(user,await answerCreativeAgent(body.responseId, body.inputRequestId, body.answer)));
     } catch (error) {
       if (error instanceof Error && ["This question", "Invalid approval", "Only a single", "Answer each"].some(prefix => error.message.startsWith(prefix))) return fail(error.message, 409);
       throw error;
@@ -43,5 +46,5 @@ export async function POST(request: Request) {
   } catch (error) {
     const e = providerError(error);
     return fail(e.message, e.status);
-  } finally { if (reserved) releaseGeneration(); }
+  } finally { if (reserved) release(user); }
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Download, ExternalLink, ImageIcon, Pencil, Maximize2, AlertCircle, X } from "lucide-react";
-import { isFalImageUrl } from "@/lib/policy";
+import { isReferenceUrl } from "@/lib/policy";
 
 export type MediaFile = {url: string; mime_type: string; role?: string};
 export type MediaArtifact = {id: string; files?: MediaFile[]; demo?: boolean};
@@ -9,10 +9,10 @@ export function ImageTile({file, demo, onEdit}: {file: MediaFile; demo?: boolean
   const [expanded, setExpanded] = useState(false);
   const [broken, setBroken] = useState(false);
   const [notice, setNotice] = useState("");
-  if (!isFalImageUrl(file.url) || !file.mime_type.startsWith("image/")) return null;
+  if (!isReferenceUrl(file.url) || !file.mime_type.startsWith("image/")) return null;
   async function download() {
     try {
-      const response = await fetch(file.url, {credentials: "omit"});
+      const response = await fetch(file.url, {credentials: "same-origin"});
       if (!response.ok) throw new Error();
       const url = URL.createObjectURL(await response.blob());
       const a = document.createElement("a");

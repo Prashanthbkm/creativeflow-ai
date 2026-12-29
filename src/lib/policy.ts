@@ -26,3 +26,5 @@ export function safeApproval(steps: unknown): boolean {
   return Array.isArray(steps) && steps.length === 1 && steps.every(step =>
     step && typeof step === "object" && isAllowedModel(step.endpoint_id));
 }
+
+export function isReferenceUrl(value:unknown):value is string {return isFalImageUrl(value)||(typeof value==="string"&&/^\/api\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value));}

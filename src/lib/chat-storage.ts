@@ -2,7 +2,7 @@ import type { AgentResult } from "./agent-client";
 import type { MediaArtifact } from "@/components/media/MediaCard";
 export type ChatMessage = {
   id: string; role: "user" | "assistant"; content: string; artifacts?: MediaArtifact[];
-  isError?: boolean; referenceName?: string; model?: string; duration?: number;
+  isError?: boolean; referenceName?: string; beforeUrl?:string; model?: string; duration?: number;
 };
 export type Conversation = {
   id: string; title: string; messages: ChatMessage[];

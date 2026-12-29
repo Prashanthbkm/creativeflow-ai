@@ -7,7 +7,7 @@ export type AgentResult = {
   outputText?: string; artifacts?: MediaArtifact[]; pendingInputs?: AgentInputRequest[];
   operations?: {id: string; name: string; status: string; progress?: {completed: number; total?: number; message?: string}}[];
   plans?: {id: string; revision: number; title?: string; steps: {id: string; label: string; endpoint_id?: string; detail?: string}[]}[];
-  error?: string | null;
+  error?: string | null; archiveWarning?:boolean; referenceArchiveUrl?:string;
 };
 export type Reference = {file?: File; url?: string};
 export function makeForm(fields: Record<string, string | undefined>, reference?: Reference) {

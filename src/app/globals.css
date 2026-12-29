@@ -443,3 +443,59 @@ button, select {font:inherit;}
 .skill-editor textarea {resize:vertical}
 .skill-editor input:focus,.skill-editor textarea:focus,.skill-editor select:focus {border-color:#c09c65}
 @media(max-width:470px){.cf-quota-pill{font-size:10px;padding:4px 6px}.header-right{gap:5px}.status-pill{font-size:10px;padding:4px 6px}.skills-heading{flex-wrap:wrap}}
+
+/* Cloud workspace additions */
+.cf-credit-button{margin-top:8px;width:100%;justify-content:center}
+.sidebar-bottom>div{min-width:0;overflow:hidden}
+.sidebar-bottom strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cf-google-button{display:flex;align-items:center;justify-content:center;gap:12px;color:#f5f0e8;font-size:14px;font-weight:600;padding:13px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff06;margin:20px 0;text-decoration:none}
+.cf-google-button:hover{background:#ffffff12;border-color:#d9b77e}
+.cf-google-mark{font-weight:800;color:#d9b77e;font-size:19px}
+.cf-login-divider{display:flex;align-items:center;gap:12px;color:#98918b;font-size:11px;margin:9px 0 17px}
+.cf-login-divider span{height:1px;background:#ffffff18;flex:1}
+.cf-brief-backdrop{position:fixed;inset:0;z-index:60;background:#000b;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px}
+.cf-brief{background:#181619;border:1px solid #d9b77e44;border-radius:22px;padding:26px;width:min(100%,520px);max-height:94vh;overflow:auto;display:grid;gap:15px;box-shadow:0 20px 100px #000a}
+.cf-panel-title{display:flex;align-items:center;justify-content:space-between}
+.cf-panel-title h2{font-family:Georgia,serif;font-size:27px;font-weight:normal;color:#f5dfb7}
+.cf-panel-title small,.cf-brief>p{font-size:13px;color:#a7a1a0}
+.cf-brief label{display:grid;gap:6px;color:#ded6c9;font-size:13px}
+.cf-brief input:not([type=checkbox]),.cf-brief select,.cf-brief textarea{width:100%;min-width:0;border:1px solid #ffffff23;background:#0e0e11;padding:11px;border-radius:9px;outline:none;color:white}
+.cf-brief input:focus,.cf-brief select:focus,.cf-brief textarea:focus{border-color:#d9b77e}
+.cf-brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cf-check,.cf-brief .cf-check{display:flex;align-items:center;gap:8px;font-size:12px;color:#c7bcae}
+.cf-check input{accent-color:#d9b77e}
+.cf-brand-toggle{margin:8px 0}
+.cf-panel-action{padding:11px 16px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:9px}
+.cf-brand-form{max-width:580px}
+.cf-wallet-hero{display:flex;align-items:center;gap:20px;background:linear-gradient(130deg,#30241a,#171519);border:1px solid #d9b77e40;border-radius:18px;padding:24px;color:#e8c48a;margin:24px 0 14px}
+.cf-wallet-hero div{flex:1;display:grid;gap:5px}
+.cf-wallet-hero small{color:#c6b9a7;font-size:12px}
+.cf-wallet-hero strong{font-size:35px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+.cf-billing-notice{color:#b2a69a;font-size:13px;margin-bottom:22px;line-height:1.6}
+.cf-pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.cf-pack{gap:12px;display:flex;flex-direction:column}
+.cf-pack>strong{color:#f5dfb7;font-size:30px;font-weight:500}
+.cf-pack button{margin-top:auto}
+.cf-comparison{padding:10px 0;color:#bfb4a6;font-size:13px}
+.cf-comparison summary{cursor:pointer;padding:8px 0}
+.cf-comparison>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-comparison img{width:100%;height:180px;object-fit:contain;background:#09090b;border-radius:9px}
+.cf-comparison figcaption{padding:6px;text-align:center}
+@media(max-width:540px){.cf-brief-grid{grid-template-columns:1fr}.cf-brief{padding:18px}.cf-wallet-hero{padding:15px;gap:12px}.cf-comparison img{height:120px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+.cf-ledger{border:1px solid #ffffff18;border-radius:14px;background:#151418;overflow:hidden}
+.cf-ledger>div{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;gap:12px;border-bottom:1px solid #ffffff0c}
+.cf-ledger>div:last-child{border-bottom:0}
+.cf-ledger strong,.cf-ledger small{display:block;font-size:13px}
+.cf-ledger small{color:#9b9389;font-size:11px;margin-top:4px}
+.cf-ledger span{font-weight:600;font-variant-numeric:tabular-nums;color:#e4c9a0}
+.cf-ledger .positive{color:#82dcb0}
+@media(min-width:851px) and (max-height:950px){
+ .welcome{padding:20px 25px 16px}
+ .hero-mark{width:58px;height:58px;margin-bottom:13px;border-radius:18px}
+ .hero-mark svg{width:32px}
+ .welcome h1{font-size:clamp(37px,4.5vw,54px)}
+ .hero-description{margin:12px 0 19px}
+ .idea-card{min-height:74px;padding:11px 15px}
+ .idea-symbol{width:39px;height:39px}
+}

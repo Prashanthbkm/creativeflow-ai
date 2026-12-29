@@ -1,18 +1,20 @@
 {
   "name": "creativeflow-ai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import tsx --test tests/policy.test.ts tests/stream.test.ts",
+    "test": "node --import tsx --test tests/policy.test.ts tests/stream.test.ts tests/cloud.test.ts",
     "smoke": "node scripts/smoke-test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fal-ai/client": "1.11.0-alpha.4",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
@@ -21,9 +23,11 @@
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "stripe": "^23.4.0",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

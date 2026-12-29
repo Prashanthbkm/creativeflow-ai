@@ -1,89 +1,80 @@
-# CreativeFlow AI
+# CreativeFlow AI — Cloud Studio
 
-An image-first creative workspace for GoStudio.ai's Product Engineering Intern assignment.
+Image-first creative agent and guided campaign workspace built for GoStudio.ai's Product Engineering assignment.
 
-## Version 1 — implemented release candidate
+## Version 1 — implemented in this release candidate
+- **Creative Agent** — actual fal Agent SDK alpha: streaming snapshots, context, questions, single-step model approval, cancel and resume. Server-side API access only.
+- **Image Studio and Edit** — six employer-authorized models, aspect ratio and style, file/camera/paste/drop/fal URL references, generated image reuse, preview and download. Photographic styles add explicit optical/material/lighting direction; arbitrary art prompts are not forced into realism.
+- **Creative skills** — eight task-oriented workflows with guided briefs (product, audience, placement, light, constraints), editable generated prompts and reusable personal recipes. Brand kit can be applied to prompts.
+- **Cloud workspace (requires setup)** — Supabase PostgreSQL per-user projects, skills, brand kit, provider-task ownership and private Storage for generated/reference media. Authenticated media URLs and before/after comparison for direct edits. Google OAuth with a server-side invitation list; evaluator username/password remains supported.
+- **Usage credits (requires setup)** — five initial credits, atomic server-side debit and persistent shared attempt cap across users/instances. Read/reject/cancel are free; new agent turns, clarifications, approvals and direct image attempts consume one credit. Accepted failed attempts are not automatically refunded because a provider may still charge.
+- **Stripe sandbox (optional setup)** — one-time test packs, server-defined price, Stripe-hosted checkout, signed paid-session webhooks and idempotent ledger credit. No real payment. Test purchases do not increase the shared provider-attempt cap.
+- **Private evaluation** — server-only secrets, origin checks, per-user verified ownership, no live payments or public signup. Local evaluator-only mode is retained for quick setup and offline tests.
 
-- **Creative Agent:** real fal Agent SDK alpha integration with streamed response snapshots, conversation context, clarification forms, generation-plan review, and response recovery/cancellation. Live Agent access requires an appropriately scoped fal key.
-- **Image Studio:** one real image per request using the four authorized text-to-image endpoints, with model, aspect ratio, and style controls.
-- **Image editing:** upload a JPG/PNG/WebP reference up to 3 MB, take a camera photo, paste or drag an image, attach a fal-hosted HTTPS image URL, or reuse a generated image with an authorized editing model.
-- **Media and history:** image cards, full-size preview, save/open links, local conversation history, and a gallery of earlier creations.
-- **Saved skills:** reusable built-in and custom prompt recipes, stored locally. Loading a recipe is free; submission is explicit.
-- **Request allowance:** visible server-side attempt counter shared by authenticated routes within one Node process.
-- **Private evaluator access:** branded sign-in, signed HttpOnly session cookies, logout, server-only credentials, validated inputs, error messages, and an in-process request-attempt limit.
-- **Responsive interface:** dark charcoal and warm gold, keyboard submission, reduced-motion support.
-
-This code contains no simulated generation endpoint. Live provider calls are disabled by default. Local acceptance testing demonstrated real FLUX Schnell generation, an Agent-generated coffee advertisement after cost approval, contextual follow-up, and reference-image editing. Camera and attachment flows were reported working locally. The build, lint, TypeScript, unit tests and production login/disabled-mode smoke tests have passed. Not every authorized model has been live-tested; hosted acceptance and final responsive testing remain before submission.
-
-## Version 2 — prioritized next steps
-
-1. Durable, per-user history and media storage — creations survive devices, browser resets, and expiring provider URLs.
-2. Durable budget controls and request ownership — prevent concurrent deployments or users from exhausting limited credits.
-3. Additional Agent workflows and recovery — support richer plans, resumable jobs across devices, and more granular review.
-4. Arbitrary public image URL ingestion with secure validation — expand accessible references beyond fal-hosted links.
-5. Video, audio and 3D — only after the employer authorizes their models and cost.
-6. Multi-user accounts and collaboration — support teams rather than a single private evaluator workspace.
+## Version 2 — next, in priority order
+1. Server-owned write-ahead conversation persistence with versioning, background archival/reconciliation, multi-device conflict resolution and account deletion — robust long-running workflows.
+2. Actual provider-cost reservations/refunds, independent per-model quotas, rate/cost limits and reconciliation — stronger cost controls than counting requests.
+3. Public account enrollment, verified real billing and team collaboration with a separately authorized production key — not appropriate for this limited evaluator key.
+4. Secure arbitrary URL ingestion and richer reference management — more convenient creative inputs.
+5. Video, audio and 3D — only when explicitly authorized by the employer/provider.
+6. More guided creative workflows, asset organization and analytics — improve repeated campaign work.
 
 ## Quick start (Windows)
 
-Prerequisites: Node.js **22.22 or newer** (the Agent SDK quickstart requires this), npm, Git, and a valid employer-authorized fal key. Do not buy personal credits for this assignment unless you choose to.
+Use Node.js **22.22 or newer** (24 LTS recommended). The original upload used 22.15; update if necessary. Install dependencies and configure the environment:
 
 ```powershell
 npm ci
 Copy-Item .env.example .env.local
 code .env.local
-```
-
-Set the variables below. Use a newly rotated fal key if a key was inadvertently shared. Never put a real key or password into `.env.example`, the repository, a browser component, or the demo recording.
-
-| Variable | Meaning |
-|---|---|
-| `FAL_KEY` | Employer-issued secret key (Agent preset / authorized model access). |
-| `EVALUATOR_USERNAME` | Login ID shared privately with the recruiter. |
-| `EVALUATOR_PASSWORD` | A strong unique password chosen by you. |
-| `EVALUATOR_SESSION_SECRET` | A private random signing secret (at least 32 characters); generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and keep it server-side. |
-| `ENABLE_IMAGE_GENERATION` | `true` enables real direct creation and editing. Default `false`. |
-| `AGENT_MODE` | `live` enables the SDK workflow, subject to the next switch. Default `off`. |
-| `FAL_AGENT_SCOPE_CONFIRMED` | `true` only after confirming the provider restricts this key to the six approved generation endpoints. |
-| `MAX_GENERATIONS` | Positive integer, default 10. Counts direct image/edit attempts, new Agent turns and non-reject answers per running Node instance. Resuming or retrieving a response does not consume a new app request credit. Failed accepted attempts are not refunded. Not fal dollars. |
-
-The Agent SDK's preferred model is a **preference**, not a permission boundary. The application asks for generation review, checks the pending operation or plan target and its revision when available, and allows approval only of an explicit authorized image endpoint (a single step for a plan). Unknown or multi-step plans are rejected by the app; the user can reject, request a simpler plan or use Image Studio. Provider-side key restrictions are required for autonomous tool execution. Do not treat the approval check or process-local limit as a hard spending cap.
-
-Start the app:
-
-```powershell
 npm run dev
 ```
 
-Open http://localhost:3000 (or the port shown by Next.js) and sign in on the CreativeFlow login page using the configured evaluator credentials. Choose Creative Agent, Image Studio, or Edit image. If a mode is disabled, the composer tells you rather than fabricating a result.
+Do not overwrite an existing .env.local if it already has secrets. See [UPGRADE-SETUP.md](UPGRADE-SETUP.md) for precise upgrade, Supabase, Google OAuth, Stripe and deployment steps. Start with WORKSPACE_MODE=local if cloud keys are not configured. Use the same exact site origin as the running app.
 
-## Models
-
-Only these six direct endpoints are allowed:
-
-| Create | Edit |
+| Environment variable | Purpose |
 |---|---|
-| fal-ai/flux/schnell | google/nano-banana-2.1/edit |
-| fal-ai/flux/dev | openai/gpt-image-2/edit |
-| google/nano-banana-2.1 | |
-| openai/gpt-image-2 | |
-
-Model schemas come from the pinned SDK and published model API documentation. Nano Banana uses an aspect-ratio field; FLUX and GPT Image use width/height. GPT Image requests low quality to control credit use. Each direct generation requests one image. Media generation, Agent turns and uploads may consume the employer's account credits. Do not add unapproved model IDs.
+| WORKSPACE_MODE | local or cloud; cloud is explicit and fails closed if configuration is missing |
+| APP_ORIGIN | Exact origin for OAuth and Stripe returns |
+| FAL_KEY | Server-side employer-authorized key. Rotate any exposed key; verify expiry through evaluation. |
+| ENABLE_IMAGE_GENERATION | true enables direct image/edit calls |
+| AGENT_MODE | live enables Agent only with the next setting |
+| FAL_AGENT_SCOPE_CONFIRMED | true only after confirming provider restriction to the six authorized image endpoints |
+| MAX_GENERATIONS | shared lifetime attempts in cloud, per-process attempts in local; not a dollar limit |
+| EVALUATOR_USERNAME / EVALUATOR_PASSWORD | Private evaluator access (share only with hiring team) |
+| EVALUATOR_SESSION_SECRET | Unique random 32-byte hex signing secret |
+| SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY | Supabase URL and publishable or legacy anon key |
+| SUPABASE_SERVICE_ROLE_KEY | Server-only privileged key; no browser exposure |
+| ALLOWED_GOOGLE_EMAILS | Comma-separated approved Google emails; deny others |
+| STRIPE_SECRET_KEY | sk_test_ only; optional |
+| STRIPE_WEBHOOK_SECRET | whsec_ from dedicated test webhook; optional |
 
 ## Architecture
 
-- `src/app/page.tsx`: chat state, editor, history, gallery and response snapshots.
-- `src/components`: media cards and SDK clarification/approval forms.
-- `src/lib/agent-service.ts`: `agent.stream`, `responses.answer`, `responses.stream`, cancellation, plan check and response formatting.
-- `src/app/api/agent/stream/route.ts`: Node backend emits newline-delimited JSON snapshots; browser replaces, rather than appends, streamed text.
-- `src/lib/image-service.ts`: direct model-specific generation/edit parameters.
-- `src/lib/reference.ts`: server validates upload signature and size; fal storage upload happens only on submission.
-- `src/lib/chat-storage.ts`: localStorage metadata and media URLs; the secret is never stored in the browser.
-- `src/proxy.ts`, `src/lib/auth.ts`, `src/lib/rate-limit.ts`: private evaluator login, cross-site check and bounded attempts.
+```mermaid
+flowchart TD
+  A[Next.js React workspace] --> B[Verified evaluator or Supabase Google session]
+  B --> C[Server routes]
+  C --> D[Postgres atomic wallet + shared cap]
+  D --> E[fal Agent SDK / allowlisted image APIs]
+  E --> F[Private Supabase media archive]
+  C --> G[Per-user projects, skills, brand]
+  A --> H[Stripe test Checkout]
+  H --> I[Signed webhook]
+  I --> J[Idempotent Postgres credit ledger]
+  J --> D
+```
 
-One shared evaluator account is intentional. Browser history is local, not synced or encrypted; generated links may expire. Uploads go to fal storage and may persist for up to the requested seven-day lifetime. Avoid sensitive media. The app does not server-fetch arbitrary reference URLs. Result cards accept known fal media hosts. Disconnecting a stream stops local observation, not the provider job; use Resume or Cancel task when a response ID exists. Provider work can outlive a server timeout. No automatic paid retry is performed by the app.
+All direct generation uses precisely these six endpoints: fal-ai/flux/schnell, fal-ai/flux/dev, google/nano-banana-2.1, openai/gpt-image-2, google/nano-banana-2.1/edit, openai/gpt-image-2/edit. The agent preferred model is not a security boundary; provider key restrictions must be confirmed. Approval resolves the actual pending operation or plan and validates its endpoint. No simulation is passed off as AI output.
 
-## Verification (no fal credits)
+### Data and security
+The supplied schema uses server-owned tables with RLS enabled, no client grants, and a private bucket. Server routes validate the Supabase user via getUser, or the signed evaluator cookie, then scope queries to that identity. Evaluator access uses one reserved shared workspace identity; invitees have separate identities. A trusted service role can bypass RLS, so server query scoping is essential. Provider response/conversation ID mappings are separate from user-editable history. Media is fetched only from known HTTPS fal hosts, then archived under the owner. A same-origin UUID media route checks ownership. If an archive fails, the app keeps the original provider URL and displays a warning.
+
+The shared budget is a count of accepted potentially costly requests, not a guarantee of maximum fal spend. It does not reset on server restarts in cloud mode, and Stripe top-ups affect only a user wallet. Test Stripe packs are illustrative and deliberately not real billing. No public sign-up or unrestricted provider use is supported. Local mode is a single-user fallback, not scalable shared credit enforcement.
+
+Cloud history is asynchronously saved from browser snapshots; a very fast reload or failed save can lose recent updates. Last write wins across tabs. A history delete removes that project, not all archived assets; delete assets/accounts from the dedicated Supabase dashboard if needed. Old browser-local history is not automatically uploaded to cloud (prevent accidental cross-account disclosure). Older fal IDs cannot be used in cloud mode unless obtained in that cloud workspace.
+
+## Verification
 
 ```powershell
 npm test
@@ -93,30 +84,12 @@ npm run build
 npm run smoke
 ```
 
-The smoke test starts the production server using temporary login credentials, a random signing secret, and empty fal credentials. It verifies login redirects, invalid credentials, valid sessions, tampered session rejection, logout, private routes, disabled provider calls, and cross-site rejection. Unit tests use mocked local stream fixtures, not provider responses. Visual login and responsive acceptance are checked in the actual browser.
+The 16 automated tests cover endpoint restrictions, streaming, prompt construction, media paths, checkout amount/status rules, real PostgreSQL schema logic via PGlite, RLS privilege denial, tampered webhook signatures, atomic credit accounting, wallet isolation, duplicate payment idempotency and shared cap. The smoke test starts the production app with temporary evaluator credentials and disabled fal access. No external generation or billing is called in automated tests. A local Chromium check also exercised evaluator login, guided brief, brand save/reload and mobile layout.
 
-### Live acceptance checklist (limited employer credits)
-
-1. Confirm key validity, Agent permission and model scope. The employer's original key is valid until **2 January 2027**; ask for evaluation access to remain valid through the first week of January.
-2. With live image and Agent access enabled, log in and send one simple request through **Creative Agent**: "Create one product photograph of a blue ceramic mug on a white background." If a plan appears, approve only the authorized one-step image plan. Capture the actual result.
-3. Verify a clarification answer or a follow-up in the same Agent conversation; stop if the provider refuses or credit is low.
-4. If budget permits, use Image Studio with FLUX Schnell, then use its output as an edit reference with one approved edit model. Do not claim models you haven't actually tested.
-5. Refresh; check history, gallery, preview, save. Test on a mobile-width browser and check unauthorized access in incognito.
-6. Verify README claims against observed results. If live access fails, record the real error, don't substitute demo images.
-
-## Deployment and handoff
-
-After local acceptance passes, create a repository without `.env.local`, then deploy the Next.js app to a host supporting Node.js, streaming responses, HTTPS and server-side environment variables. Configure the environment variables privately in the hosting dashboard. Vercel is one possible host; check its plan limits, function duration, upload limits, and pricing before using it. No paid hosting is assumed.
-
-Use a strong evaluator password and signing secret over HTTPS. Sessions expire after 12 hours and logout clears the browser cookie; this stateless prototype does not implement a durable server-side revocation list. Login attempt limits are per running instance, not distributed. Invite only the evaluator; configure provider-side model scope and a real budget; a process-local counter is not a distributed cap and resets on restart. Multiple serverless instances can show different allowance values. The UI displays this limitation rather than claiming a real fal balance. Verify the production login and one real generation before sharing the live URL. Do not publish until the user authorizes it.
-
-Updated submission requirements (deadline **31 December 2026**): repository/source, demo video link, live URL with login ID/password. Include the one-page write-up in this repository. Reply in the employer's original thread to careers@email.gostudio.ai; send login credentials privately, never the fal key.
+Previous version was tested with real fal image generation, agent approval and image editing. This upgrade preserves those paths but requires user-owned Supabase configuration, Google OAuth settings, optional Stripe test credentials and a valid restricted fal key for complete hosted end-to-end verification. Record only actual successful live tests; see [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md).
 
 ## References
-
-- [fal Agent SDK quickstart](https://fal.ai/docs/documentation/agent/sdk/quickstart)
-- [fal Agent SDK responses](https://fal.ai/docs/documentation/agent/sdk/responses)
-- [fal Agent SDK inputs](https://fal.ai/docs/documentation/agent/sdk/inputs)
-- [fal Agent SDK media](https://fal.ai/docs/documentation/agent/sdk/media)
-
-Pinned SDK: `@fal-ai/client@1.11.0-alpha.4`. The SDK is in alpha; inspect installed types when upgrading.
+- [fal Agent SDK](https://fal.ai/docs/documentation/agent/sdk/quickstart)
+- [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client)
+- [Google OAuth](https://supabase.com/docs/guides/auth/social-login/auth-google)
+- [Stripe Checkout fulfillment](https://docs.stripe.com/checkout/fulfillment)

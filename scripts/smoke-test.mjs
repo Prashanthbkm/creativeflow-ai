@@ -9,7 +9,7 @@ await new Promise(resolve=>probe.listen(0,"127.0.0.1",resolve));
 const port=probe.address().port;
 await new Promise(resolve=>probe.close(resolve));
 const server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","--hostname","127.0.0.1","--port",String(port)],{
-  env:{...process.env,FAL_KEY:"",MAX_GENERATIONS:"10",ENABLE_IMAGE_GENERATION:"false",AGENT_MODE:"off",FAL_AGENT_SCOPE_CONFIRMED:"false",EVALUATOR_USERNAME:"test-only",EVALUATOR_PASSWORD:"test-only-password",EVALUATOR_SESSION_SECRET:randomBytes(32).toString("hex"),NEXT_TELEMETRY_DISABLED:"1"},
+  env:{...process.env,WORKSPACE_MODE:"local",FAL_KEY:"",MAX_GENERATIONS:"10",ENABLE_IMAGE_GENERATION:"false",AGENT_MODE:"off",FAL_AGENT_SCOPE_CONFIRMED:"false",EVALUATOR_USERNAME:"test-only",EVALUATOR_PASSWORD:"test-only-password",EVALUATOR_SESSION_SECRET:randomBytes(32).toString("hex"),NEXT_TELEMETRY_DISABLED:"1"},
   stdio:"inherit"
 });
 const base="http://127.0.0.1:"+port;
@@ -21,8 +21,8 @@ try {
   assert.equal(redirect.status,307);
   assert.ok(redirect.headers.get("location").endsWith("/login"));
   assert.match(await (await fetch(base+"/login")).text(),/Sign in/);
-  for(const path of ["/api/config","/api/generate","/api/agent","/api/agent/stream","/api/auth/logout"]){
-    assert.equal((await fetch(base+path,{method:path==="/api/config"?"GET":"POST"})).status,401,path);
+  for(const path of ["/api/config","/api/generate","/api/agent","/api/agent/stream","/api/auth/logout","/api/billing/checkout","/api/workspace","/api/billing/ledger"]){
+    assert.equal((await fetch(base+path,{method:["/api/config","/api/billing/ledger"].includes(path)?"GET":"POST"})).status,401,path);
   }
   const login=async(password,extra={})=>fetch(base+"/api/auth/login",{
     method:"POST",headers:{"Content-Type":"application/json",...extra},body:JSON.stringify({username:"test-only",password})
@@ -39,13 +39,15 @@ try {
   assert.equal(html.status,200);
   assert.match(await html.text(),/Imagine freely/);
   const config=await fetch(base+"/api/config",{headers:auth});
-  assert.deepEqual(await config.json(),{imageEnabled:false,agentEnabled:false,allowance:{limit:10,used:0,remaining:10,configured:true,scope:"server-instance"}});
+  assert.deepEqual(await config.json(),{imageEnabled:false,agentEnabled:false,allowance:{limit:10,used:0,remaining:10,configured:true,scope:"server-instance"},cloud:false,account:"Evaluator",billingEnabled:false});
   const tampered={Cookie:auth.Cookie+"a"};
   assert.equal((await fetch(base+"/api/config",{headers:tampered})).status,401);
   for(const path of ["/api/generate","/api/agent","/api/agent/stream"]){
     assert.equal((await fetch(base+path,{method:"POST",headers:auth})).status,503,path);
   }
   assert.equal((await fetch(base+"/api/generate",{method:"POST",headers:{...auth,Origin:"https://example.invalid"}})).status,403);
+  assert.equal((await fetch(base+"/api/billing/checkout",{method:"POST",headers:auth})).status,503);
+  assert.equal((await fetch(base+"/api/billing/webhook",{method:"POST"})).status,503);
   const logout=await fetch(base+"/api/auth/logout",{method:"POST",headers:auth});
   assert.equal(logout.status,200);
   assert.match(logout.headers.get("set-cookie"),/Max-Age=0/);

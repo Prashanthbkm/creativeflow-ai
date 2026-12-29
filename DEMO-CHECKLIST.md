@@ -1,27 +1,23 @@
-# Demo and submission checklist
+# Demo and submission
+Do not show any private credentials or claim untested integrations have succeeded.
 
-Before recording, rotate any exposed key, confirm the six-model scope and check its expiry. Record only actual successful workflows; do not show credentials or provider tokens.
+## 3–5 minute recording
+- 0:00 — Login and workspace; explain evaluator identity and invited Google sign-in if configured.
+- 0:30 — Guided Product Hero Lab brief; show brand kit, photographic direction and editable prompt.
+- 1:15 — Actual Agent request, clarification/plan approval, progress and output; show a previous verified output if a generation takes too long. Distinguish the direct image studio.
+- 2:30 — Reopen cloud history, preview, download, before/after reference edit if tested.
+- 3:15 — Show credit decrement and shared cap. If Stripe sandbox configured, use test card and show verified webhook top-up; label sandbox.
+- 4:15 — Trade-offs, no public billing, image-only due to employer key; V2 roadmap.
 
-### Suggested 3–5 minute recording
-
-- 0:00 — Explain the user problem and private login; show the studio and modes.
-- 0:35 — Send a simple Agent image prompt. Show clarification or generation-plan approval if returned, real activity and the real image.
-- 1:45 — Show image preview and save; demonstrate a follow-up or one approved reference edit if the credit budget permits.
-- 2:45 — Reopen a conversation and open My creations. Show the responsive layout.
-- 3:30 — Explain image-only scope, backend key security, current trade-offs and V2 roadmap.
-
-Use Windows Snipping Tool screen recording or an already-installed recorder. Save as MP4; upload to an access-enabled location and test the video link in a private window.
-
-### Submission checklist
-
-- [ ] Real Agent-created image verified in revised app.
-- [ ] Direct generation and reference edit checked if allowed by available credits.
-- [ ] Desktop/mobile and local history verified.
-- [ ] `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run smoke` passed.
-- [ ] `.env.local` ignored, no credential in repository history.
-- [ ] Repository/source link accessible.
-- [ ] README and ASSIGNMENT.md updated with the actual final live-test results.
-- [ ] Demo recording link accessible.
-- [ ] HTTPS live link tested with evaluator login and valid provider key.
-- [ ] Confirm key validity through evaluation; original expiry 2 January 2027.
-- [ ] Send original-thread reply by 31 December 2026 with repository, video, live link and evaluator login ID/password. Never send the fal key.
+## Acceptance checks
+- [ ] Apply Supabase SQL, confirm private bucket, original evaluator login.
+- [ ] Google login invited user; denied account; sign-out; cross-user history/media/response-ID isolation.
+- [ ] Cloud history and saved skills survive reload; brand kit applies; archived output stays accessible.
+- [ ] Actual agent-created image and approval with restricted key.
+- [ ] Direct generation or one edit if budget permits; camera/upload as permitted.
+- [ ] Test wallet depletion and rejection/resume; Stripe authenticated checkout and duplicate signed webhook if configured.
+- [ ] Validate desktop/mobile; test failure states with provider disabled.
+- [ ] npm test, typecheck, lint, build, smoke pass.
+- [ ] Secret scan; verify repository/source opens, live HTTPS evaluator access, demo link.
+- [ ] Update docs with real test results; reply to original thread by 31 Dec 2026.
+- [ ] Verify fal key works through evaluation; company originally specified Jan 2 expiry.
