@@ -1,9 +1,9 @@
-import {authorize,publicOrigin} from "@/lib/cloud";
+import {authorizeLive,publicOrigin} from "@/lib/cloud";
 import {stripe,billingEnabled} from "@/lib/stripe-server";
 import {PACKS,isPack} from "@/lib/billing-packs";
 import {NextResponse} from "next/server";
 export async function POST(request:Request){
- const user=await authorize(request);if(user instanceof NextResponse)return user;
+ const user=await authorizeLive(request);if(user instanceof NextResponse)return user;
  if(!user.cloud||!billingEnabled())return NextResponse.json({error:"Test checkout is not configured."},{status:503});
  try{
   const {pack}=await request.json();

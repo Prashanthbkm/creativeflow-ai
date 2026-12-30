@@ -1,4 +1,4 @@
-import {authorize,db,uuid} from "@/lib/cloud";
+import {authorize,db,uuid,liveAccess} from "@/lib/cloud";
 import {NextResponse} from "next/server";
 import {validateBrand} from "@/lib/creative-brief";
 import {validateSkill} from "@/lib/saved-skills";
@@ -20,6 +20,7 @@ export async function POST(request:Request){
   if(body.action==="delete"&&uuid(body.id)){
    const {error}=await client.from("cf_projects").delete().eq("user_id",user.id).eq("id",body.id);if(error)throw error;
   }else if(body.action==="save"&&uuid(body.project?.id)&&typeof body.project.title==="string"&&Array.isArray(body.project.messages)&&body.project.messages.length<=250){
+   if(!liveAccess(user))return json({error:"Project generation is not enabled for this account."},403);
    const {error}=await client.from("cf_projects").upsert({user_id:user.id,id:body.project.id,payload:body.project,updated_at:new Date().toISOString()},{onConflict:"user_id,id"});if(error)throw error;
   }else if(body.action==="brand"){
    const {error}=await client.from("cf_brand").upsert({user_id:user.id,payload:validateBrand(body.brand)});if(error)throw error;

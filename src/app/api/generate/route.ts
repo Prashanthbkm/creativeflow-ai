@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateImage } from "@/lib/image-service";
 import { studioConfig, fail, providerError } from "@/lib/server-config";
-import { authorize } from "@/lib/cloud";
+import { authorizeLive } from "@/lib/cloud";
 import { reserve, release } from "@/lib/credits";
 import { archiveImage } from "@/lib/media-archive";
 import { parseReference, referenceUrl } from "@/lib/reference";
@@ -10,7 +10,7 @@ import { validateImageSettings } from "@/lib/policy";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
-  const user = await authorize(request);
+  const user = await authorizeLive(request);
   if (user instanceof NextResponse) return user;
   if (!studioConfig().imageEnabled) return fail("Live image generation is not configured.", 503);
   let reserved = false;

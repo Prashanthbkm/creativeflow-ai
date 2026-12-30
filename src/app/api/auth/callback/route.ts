@@ -1,4 +1,5 @@
-import {authClient,cloudReady,cloudMode,googleAllowed,publicOrigin} from "@/lib/cloud";
+import {authClient,cloudReady,cloudMode,publicOrigin} from "@/lib/cloud";
+import {isVerifiedGoogleAccount} from "@/lib/account-policy";
 import {NextResponse} from "next/server";
 export async function GET(request:Request){
  try{
@@ -8,9 +9,9 @@ export async function GET(request:Request){
   if(!code)throw new Error();
   const auth=await authClient();
   const {data,error}=await auth.auth.exchangeCodeForSession(code);
-  if(error||!data.user?.email_confirmed_at||!googleAllowed(data.user.email)){
+  if(error||!isVerifiedGoogleAccount(data.user)){
    await auth.auth.signOut();
-   return NextResponse.redirect(origin+"/login?error=not_invited");
+   return NextResponse.redirect(origin+"/login?error=google_failed");
   }
   return NextResponse.redirect(origin);
  }catch{return NextResponse.redirect(new URL("/login?error=google_failed",request.url));}

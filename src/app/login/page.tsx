@@ -14,7 +14,7 @@ export default function LoginPage() {
     const code=new URLSearchParams(window.location.search).get("error");
     if(code){
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setError(code==="not_invited"?"This Google account is not invited to the private evaluation.":code==="google_unavailable"?"Google sign-in is not configured yet. Use evaluator access.":"Google sign-in could not be completed. Try again.");
+      setError(code==="not_invited"?"Sign in using a verified Google account.":code==="google_unavailable"?"Google sign-in is not configured yet. Use evaluator access.":"Google sign-in could not be completed. Try again.");
     }
   },[]);
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
@@ -46,7 +46,7 @@ export default function LoginPage() {
       <section className="cf-login-panel reveal">
         <div className="cf-login-emblem"><LockKeyhole size={26} strokeWidth={1.5}/></div>
         <h1>Welcome to your<br/><em>creative workspace.</em></h1>
-        <p className="cf-login-intro">Sign in with an invited Google account or evaluator credentials.</p>
+        <p className="cf-login-intro">Sign in with your Google account or evaluator credentials.</p>
         <a className="cf-google-button" href="/api/auth/google"><span className="cf-google-mark">G</span> Continue with Google</a>
         <div className="cf-login-divider"><span/>Evaluator access<span/></div>
         <form className="cf-login-form" onSubmit={signIn}>
@@ -66,7 +66,7 @@ export default function LoginPage() {
             {busy?<><Loader2 className="spin" size={19}/> Signing in…</>:<>Sign in <ArrowRight size={19}/></>}
           </button>
         </form>
-        <p className="cf-login-note">Private evaluation workspace. No fal account required.</p>
+        <p className="cf-login-note">Explore CreativeFlow with Google. Live generation uses a limited evaluation key.</p>
       </section>
     </main>
   );

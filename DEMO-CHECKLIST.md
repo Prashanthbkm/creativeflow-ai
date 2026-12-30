@@ -2,7 +2,7 @@
 Do not show any private credentials or claim untested integrations have succeeded.
 
 ## 3–5 minute recording
-- 0:00 — Login and workspace; explain evaluator identity and invited Google sign-in if configured.
+- 0:00 — Login and workspace; explain evaluator identity and public Google sign-in if configured.
 - 0:30 — Guided Product Hero Lab brief; show brand kit, photographic direction and editable prompt.
 - 1:15 — Actual Agent request, clarification/plan approval, progress and output; show a previous verified output if a generation takes too long. Distinguish the direct image studio.
 - 2:30 — Reopen cloud history, preview, download, before/after reference edit if tested.
@@ -11,7 +11,7 @@ Do not show any private credentials or claim untested integrations have succeede
 
 ## Acceptance checks
 - [ ] Apply Supabase SQL, confirm private bucket, original evaluator login.
-- [ ] Google login invited user; denied account; sign-out; cross-user history/media/response-ID isolation.
+- [ ] Google login with a new non-allowlisted account; preview access granted, live generation and checkout denied server-side; evaluator login; sign-out; cross-user history/media/response-ID isolation.
 - [ ] Cloud history and saved skills survive reload; brand kit applies; archived output stays accessible.
 - [ ] Actual agent-created image and approval with restricted key.
 - [ ] Direct generation or one edit if budget permits; camera/upload as permitted.

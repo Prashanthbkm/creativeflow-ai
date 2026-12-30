@@ -2,7 +2,7 @@
 import {useState,useEffect} from "react";
 import {PACKS} from "@/lib/billing-packs";
 import {Wallet,RefreshCcw} from "lucide-react";
-export default function BillingPanel({balance,globalRemaining,enabled,onRefresh}:{balance:number;globalRemaining?:number;enabled:boolean;onRefresh:()=>void}){
+export default function BillingPanel({balance,globalRemaining,enabled,previewOnly,onRefresh}:{balance:number;globalRemaining?:number;enabled:boolean;previewOnly?:boolean;onRefresh:()=>void}){
  const [busy,setBusy]=useState(""),[notice,setNotice]=useState("");
  const [entries,setEntries]=useState<{id:number;delta:number;reason:string;created_at:string}[]>([]);
  const [ledgerError,setLedgerError]=useState(false);
@@ -13,7 +13,7 @@ export default function BillingPanel({balance,globalRemaining,enabled,onRefresh}
  <div className="cf-wallet-hero"><Wallet size={28}/><div><small>Available test credits</small><strong>{balance}</strong></div><button className="mini-button" onClick={()=>{onRefresh();setRefresh(n=>n+1);}}><RefreshCcw size={15}/> Refresh</button></div>
  <p className="cf-billing-notice">Test mode only · No real payment or subscription. {globalRemaining!==undefined?"Shared evaluation budget: "+globalRemaining+" attempts remaining. Test purchases do not increase this limit.":""}</p>
  <div className="cf-pack-grid">{Object.entries(PACKS).map(([key,pack])=><article className="skill-card cf-pack" key={key}><h3>{pack.label}</h3><strong>₹{pack.amount/100}</strong><p>{pack.credits} test credits · one-time payment simulation</p><button className="gold-button cf-panel-action" disabled={!enabled||!!busy} onClick={()=>checkout(key)}>{busy===key?"Opening checkout…":"Buy test credits"}</button></article>)}</div>
- {!enabled&&<p className="error-banner">Stripe test checkout is not configured. The wallet and generation limit still work.</p>}{notice&&<p className="error-banner" role="alert">{notice}</p>}
+ {!enabled&&<p className="error-banner">{previewOnly?"Test checkout and live generation are reserved for evaluation accounts.":"Stripe test checkout is not configured. The wallet and generation limit still work."}</p>}{notice&&<p className="error-banner" role="alert">{notice}</p>}
  <h2 className="skill-section-label">Recent credit activity</h2>
  {ledgerError?<p className="cf-billing-notice">Credit history unavailable. Refresh to retry.</p>:entries.length?<div className="cf-ledger">{entries.map(entry=><div key={entry.id}><div><strong>{({welcome:"Welcome credits",image:"Image creation",edit:"Image editing",agent:"Agent request",approve:"Generation approval",clarify:"Clarification",stripe_test:"Stripe test top-up"} as Record<string,string>)[entry.reason]||entry.reason}</strong><small>{new Date(entry.created_at).toLocaleString()}</small></div><span className={entry.delta>0?"positive":""}>{entry.delta>0?"+":""}{entry.delta}</span></div>)}</div>:<p className="cf-billing-notice">No activity yet.</p>}
  </section>;

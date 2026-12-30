@@ -1,6 +1,6 @@
 import { streamCreativeAgent, resumeCreativeAgent } from "@/lib/agent-service";
 import { studioConfig, fail, providerError } from "@/lib/server-config";
-import { authorize } from "@/lib/cloud";
+import { authorizeLive } from "@/lib/cloud";
 import { ownsProvider, rememberProvider, reserve, release } from "@/lib/credits";
 import { archiveSnapshot,archiveImage } from "@/lib/media-archive";
 import { NextResponse } from "next/server";
@@ -8,7 +8,7 @@ import { parseReference, referenceUrl } from "@/lib/reference";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
-  const user = await authorize(request);
+  const user = await authorizeLive(request);
   if (user instanceof NextResponse) return user;
   if (!studioConfig().agentEnabled) return fail("Live Agent access is not configured. Ask the workspace owner to enable it.", 503);
   let form: FormData;

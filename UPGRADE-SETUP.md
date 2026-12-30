@@ -47,7 +47,7 @@ Stop any old Next dev server with Ctrl+C, restart npm run dev. If port 3001 is u
 6. Supabase Authentication → URL Configuration: set Site URL to live project origin; add exact redirect URLs:
    - http://localhost:3000/api/auth/callback
    - https://creativeflow-ai-lyart.vercel.app/api/auth/callback
-7. Add the exact test user's email in ALLOWED_GOOGLE_EMAILS (comma separated). Not everyone can generate using the employer key.
+7. Set Google Auth Platform Audience to External / In production for public sign-in, subject to Google verification requirements. ALLOWED_GOOGLE_EMAILS (comma separated) controls live generation and sandbox checkout only. Other verified Google users can explore and save skills/brand; they cannot consume the employer key.
 8. Restart app. Use Continue with Google. Sign out; sign in with evaluator separately to check different histories and wallets. The original evaluator password remains supported for the company.
 
 If Google approval/testing configuration blocks the account, use the evaluator login while troubleshooting.

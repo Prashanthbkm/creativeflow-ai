@@ -6,6 +6,19 @@ import {PGlite} from "@electric-sql/pglite";
 import {PACKS,validatePaidPack} from "../src/lib/billing-packs";
 import {brandPrompt,buildBrief,photographicPrompt,validateBrand} from "../src/lib/creative-brief";
 import {isReferenceUrl} from "../src/lib/policy";
+import {isVerifiedGoogleAccount,hasLiveAccess} from "../src/lib/account-policy";
+
+test("public verified Google sign-in is independent of live generation entitlement",()=>{
+  const visitor={email:"visitor@example.com",email_confirmed_at:"2026-12-30",app_metadata:{provider:"google"}};
+  assert.equal(isVerifiedGoogleAccount(visitor),true);
+  assert.equal(isVerifiedGoogleAccount({...visitor,email_confirmed_at:undefined}),false);
+  assert.equal(isVerifiedGoogleAccount({...visitor,app_metadata:{provider:"email"}}),false);
+  assert.equal(hasLiveAccess({evaluator:false,name:visitor.email},"owner@example.com"),false);
+  assert.equal(hasLiveAccess({evaluator:false,name:"OWNER@example.com"},"owner@example.com"),true);
+  assert.equal(hasLiveAccess({evaluator:false,name:"visitor@example.com"},""),false);
+  assert.equal(hasLiveAccess({evaluator:true,name:"Evaluator"},""),true);
+});
+
 
 test("only paid test sessions with the exact server pack amount qualify",()=>{
   const valid={livemode:false,payment_status:"paid",currency:"inr",amount_total:PACKS.starter.amount,metadata:{pack:"starter"}};

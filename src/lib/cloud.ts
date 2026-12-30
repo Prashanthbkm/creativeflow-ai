@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { isAuthorized, sameOrigin } from "./auth";
 import { NextResponse } from "next/server";
+import {isVerifiedGoogleAccount,hasLiveAccess} from "./account-policy";
 
 export const EVALUATOR_ID = "00000000-0000-4000-8000-000000000001";
 export type Identity = {id:string; name:string; cloud:boolean; evaluator:boolean};
@@ -19,16 +20,15 @@ export async function authClient() {
     cookies:{getAll:()=>jar.getAll(),setAll:items=>items.forEach(({name,value,options})=>jar.set(name,value,{...options,httpOnly:true}))}
   });
 }
-export function googleAllowed(email?: string) {
-  const allow = (process.env.ALLOWED_GOOGLE_EMAILS || "").split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
-  return !!email && allow.includes(email.toLowerCase());
+export function liveAccess(user: Identity) {
+  return hasLiveAccess(user, process.env.ALLOWED_GOOGLE_EMAILS);
 }
 export async function identity(request: Request): Promise<Identity|null> {
   if (cloudMode() && !cloudReady()) return null;
   if (isAuthorized(request)) return {id:EVALUATOR_ID,name:"Evaluator",cloud:cloudMode(),evaluator:true};
   if (!cloudMode()) return null;
   const {data:{user}} = await (await authClient()).auth.getUser();
-  if (!user || !user.email_confirmed_at || !googleAllowed(user.email)) return null;
+  if (!user || !isVerifiedGoogleAccount(user)) return null;
   return {id:user.id,name:user.email || "Google workspace",cloud:true,evaluator:false};
 }
 export async function authorize(request: Request): Promise<Identity|NextResponse> {
@@ -38,6 +38,12 @@ export async function authorize(request: Request): Promise<Identity|NextResponse
     const user = await identity(request);
     return user || NextResponse.json({success:false,error:"Authentication required."},{status:401});
   } catch {return NextResponse.json({success:false,error:"Unable to verify the workspace session."},{status:503});}
+}
+export async function authorizeLive(request: Request): Promise<Identity|NextResponse> {
+  const user = await authorize(request);
+  if (user instanceof NextResponse) return user;
+  if (!liveAccess(user)) return NextResponse.json({success:false,error:"Live generation and test checkout are reserved for authorized evaluation accounts. You can explore creative skills and save your brand kit."},{status:403});
+  return user;
 }
 export function publicOrigin(request:Request) {
   const configured = process.env.APP_ORIGIN;

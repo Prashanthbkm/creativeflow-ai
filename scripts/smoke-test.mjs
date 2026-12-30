@@ -39,7 +39,7 @@ try {
   assert.equal(html.status,200);
   assert.match(await html.text(),/Imagine freely/);
   const config=await fetch(base+"/api/config",{headers:auth});
-  assert.deepEqual(await config.json(),{imageEnabled:false,agentEnabled:false,allowance:{limit:10,used:0,remaining:10,configured:true,scope:"server-instance"},cloud:false,account:"Evaluator",billingEnabled:false});
+  assert.deepEqual(await config.json(),{imageEnabled:false,agentEnabled:false,previewOnly:false,allowance:{limit:10,used:0,remaining:10,configured:true,scope:"server-instance"},cloud:false,account:"Evaluator",billingEnabled:false});
   const tampered={Cookie:auth.Cookie+"a"};
   assert.equal((await fetch(base+"/api/config",{headers:tampered})).status,401);
   for(const path of ["/api/generate","/api/agent","/api/agent/stream"]){

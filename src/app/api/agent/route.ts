@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { answerCreativeAgent, retrieveCreativeAgent, cancelCreativeAgent } from "@/lib/agent-service";
 import { studioConfig, fail, providerError } from "@/lib/server-config";
-import { authorize } from "@/lib/cloud";
+import { authorizeLive } from "@/lib/cloud";
 import { ownsProvider, reserve, release } from "@/lib/credits";
 import { archiveSnapshot } from "@/lib/media-archive";
 import type { AgentAnswer } from "@fal-ai/client";
@@ -19,7 +19,7 @@ function validAnswer(value: unknown): value is AgentAnswer {
     (item.text === undefined || typeof item.text === "string" && item.text.length <= 2000));
 }
 export async function POST(request: Request) {
-  const user = await authorize(request);
+  const user = await authorizeLive(request);
   if (user instanceof NextResponse) return user;
   if (!studioConfig().agentEnabled) return fail("Live Agent access is not configured.", 503);
   let body;
