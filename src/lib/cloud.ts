@@ -21,7 +21,7 @@ export async function authClient() {
   });
 }
 export function liveAccess(user: Identity) {
-  return hasLiveAccess(user, process.env.ALLOWED_GOOGLE_EMAILS);
+  return hasLiveAccess(user);
 }
 export async function identity(request: Request): Promise<Identity|null> {
   if (cloudMode() && !cloudReady()) return null;

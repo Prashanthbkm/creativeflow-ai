@@ -11,7 +11,7 @@ Do not show any private credentials or claim untested integrations have succeede
 
 ## Acceptance checks
 - [ ] Apply Supabase SQL, confirm private bucket, original evaluator login.
-- [ ] Google login with a new non-allowlisted account; preview access granted, live generation and checkout denied server-side; evaluator login; sign-out; cross-user history/media/response-ID isolation.
+- [ ] Google login with a new account; verify generation eligibility and shared budget; evaluator login; sign-out; cross-user history/media/response-ID isolation.
 - [ ] Cloud history and saved skills survive reload; brand kit applies; archived output stays accessible.
 - [ ] Actual agent-created image and approval with restricted key.
 - [ ] Direct generation or one edit if budget permits; camera/upload as permitted.

@@ -31,7 +31,6 @@ APP_ORIGIN=http://localhost:3000
 SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVER_ONLY_KEY
-ALLOWED_GOOGLE_EMAILS=your-email@example.com
 MAX_GENERATIONS=10
 ```
 Do not share values in chat or Git. The cap applies to the entire workspace database, not per user.
@@ -47,7 +46,7 @@ Stop any old Next dev server with Ctrl+C, restart npm run dev. If port 3001 is u
 6. Supabase Authentication → URL Configuration: set Site URL to live project origin; add exact redirect URLs:
    - http://localhost:3000/api/auth/callback
    - https://creativeflow-ai-lyart.vercel.app/api/auth/callback
-7. Set Google Auth Platform Audience to External / In production for public sign-in, subject to Google verification requirements. ALLOWED_GOOGLE_EMAILS (comma separated) controls live generation and sandbox checkout only. Other verified Google users can explore and save skills/brand; they cannot consume the employer key.
+7. Set Google Auth Platform Audience to External / In production for public sign-in, subject to Google verification requirements. All verified Google users can use the application within per-user and shared attempt limits. Keep the provider key server-side and obtain authorization before using it for a public production service.
 8. Restart app. Use Continue with Google. Sign out; sign in with evaluator separately to check different histories and wallets. The original evaluator password remains supported for the company.
 
 If Google approval/testing configuration blocks the account, use the evaluator login while troubleshooting.

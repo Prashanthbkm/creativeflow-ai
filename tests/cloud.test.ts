@@ -8,15 +8,15 @@ import {brandPrompt,buildBrief,photographicPrompt,validateBrand} from "../src/li
 import {isReferenceUrl} from "../src/lib/policy";
 import {isVerifiedGoogleAccount,hasLiveAccess} from "../src/lib/account-policy";
 
-test("public verified Google sign-in is independent of live generation entitlement",()=>{
+test("all verified Google accounts have generation eligibility",()=>{
   const visitor={email:"visitor@example.com",email_confirmed_at:"2026-12-30",app_metadata:{provider:"google"}};
   assert.equal(isVerifiedGoogleAccount(visitor),true);
   assert.equal(isVerifiedGoogleAccount({...visitor,email_confirmed_at:undefined}),false);
   assert.equal(isVerifiedGoogleAccount({...visitor,app_metadata:{provider:"email"}}),false);
-  assert.equal(hasLiveAccess({evaluator:false,name:visitor.email},"owner@example.com"),false);
-  assert.equal(hasLiveAccess({evaluator:false,name:"OWNER@example.com"},"owner@example.com"),true);
-  assert.equal(hasLiveAccess({evaluator:false,name:"visitor@example.com"},""),false);
-  assert.equal(hasLiveAccess({evaluator:true,name:"Evaluator"},""),true);
+  assert.equal(hasLiveAccess({evaluator:false,name:visitor.email}),true);
+  assert.equal(hasLiveAccess({evaluator:false,name:"another@example.com"}),true);
+  assert.equal(hasLiveAccess({evaluator:false,name:""}),false);
+  assert.equal(hasLiveAccess({evaluator:true,name:"Evaluator"}),true);
 });
 
 
